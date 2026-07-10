@@ -1,0 +1,547 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>MangaFlow — Split Manga Pages into Narrated Videos</title>
+<meta name="description" content="MangaFlow splits manga/manhwa pages into panels, lets you write narration scripts with text-to-speech, and exports professional video. 100% offline, no signup.">
+<meta name="author" content="Rifat">
+<meta name="keywords" content="manga panel splitter, manga video maker, manhwa panels, narration video, offline manga tool, manga text to speech">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MangaFlow — Manga Panel Video Maker">
+<meta property="og:description" content="Turn manga pages into narrated videos. Split, script, export. No signup required.">
+<meta property="og:url" content="https://mangaflow.app">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MangaFlow — Manga Panel Video Maker">
+<meta name="twitter:description" content="Split manga pages into panels, write narration scripts, export professional video.">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#7B61FF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MangaFlow">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%237B61FF'/%3E%3Crect x='18' y='18' width='156' height='156' rx='24' fill='%230a0a14'/%3E%3Cpath d='M48 48v96M144 48v96M48 96h96M48 60h36M48 132h36' stroke='%23fff' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+<div class="particles" id="particles"></div>
+
+<header class="hdr">
+    <div class="hdr-left"><button class="drawer-toggle" id="drawerToggle" onclick="toggleDrawer()" aria-label="Open panel list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20M2 12h20M2 7h5M2 17h5"/></svg></div>
+        <h1>MangaFlow</h1>
+        <span class="badge-pro" id="badgePro" style="display:none">PRO</span>
+    </div>
+    <div class="hdr-right">
+        <a href="https://rifat-dev.blogspot.com" target="_blank" rel="noopener" class="header-author-link" title="Made by Rifat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Rifat</a>
+      <button id="btnUpgrade" class="btn-upgrade" title="Upgrade to Pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Pro</button>
+      <button id="btnShare" class="btn-i" title="Share MangaFlow" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        </button>
+        <div class="field"><label>TTS Engine</label><select id="ttsProvider">
+        <option value="edge">Edge TTS (Best)</option>
+        <option value="browser">Browser TTS (Free)</option>
+      </select></div>
+      <div class="field"><label>Language</label><select id="langSel">
+        <option value="">Select...</option>
+        <option value="en">English</option>
+        <option value="hi">Hindi / हिन्दी</option>
+        <option value="bn">Bangla / বাংলা</option>
+        <option value="ja">Japanese / 日本語</option>
+        <option value="zh">Chinese / 中文</option>
+        <option value="ar">Arabic / العربية</option>
+        <option value="ko">Korean / 한국어</option>
+        <option value="es">Spanish / Español</option>
+        <option value="fr">French / Français</option>
+        <option value="de">German / Deutsch</option>
+        <option value="pt">Portuguese / Português</option>
+        <option value="ru">Russian / Русский</option>
+      </select></div>
+      <div class="field" id="voiceField" style="display:none"><label>Voice</label><select id="voiceSel"><option value="">Select language first</option></select></div>
+      <div class="field credit-display" id="creditDisplay">
+        <label>Credits</label>
+        <div class="credit-pill"><span id="creditCount">100</span><span class="credit-label">free</span></div>
+      </div>
+        <div class="field"><label>Speed</label><input type="range" id="rateSl" min="0.5" max="2" step="0.1" value="1"><span id="rateVal" class="mono" style="font-size:10px;color:var(--muted);width:28px">1.0x</span></div>
+        <div class="sep"></div>
+        <span id="totalDur" class="total-badge mono" style="display:none">0.0s</span>
+        <button id="btnPrev" class="btn btn-g" disabled><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>Preview All</button>
+        <button id="btnExp" class="btn btn-p" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export Video</button>
+    </div>
+</header>
+
+<main class="main" id="mainApp">
+
+<aside class="drawer" id="drawer">
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<div class="drawer-panel" id="drawerPanel">
+<div class="dropz" id="dropZ" data-tour="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><p>Drop images or click to upload</p></div>
+<input type="file" id="fileIn" multiple accept="image/*" style="display:none">
+<div class="list-head"><span>PANELS</span><div style="display:flex;align-items:center;gap:8px"><button id="btnSplitTool" class="btn-i split-btn" title="Split Image Tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="8 6 12 2 16 6"/><polyline points="8 18 12 22 16 18"/></svg></button><button id="btnClear" class="btn-i dng" style="display:none" title="Clear all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></button><span class="cnt mono" id="pCount">0</span></div></div>
+<div class="p-scroll" id="pList"><div class="empty" id="emptyS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><p>No panels yet</p><span class="sub">Upload manga / manhwa pages</span></div></div>
+</div>
+</aside>
+
+<section class="workspace" id="workspaceArea">
+<div class="tab-content active" id="tabWork">
+<div class="no-sel" id="noSel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l-2 5L9 9l11 4-5 2z"/><path d="M18.5 18.5L22 22"/></svg><p>Select a panel</p><span class="sub">Choose a panel from the left to write its script</span></div>
+<div class="editor" id="editor">
+<div class="img-area" id="imgArea"><div class="img-wrap" id="imgWrap"><img id="prevImg" src="" alt=""><div class="img-badge" id="prevBadge">P1 L</div><div class="img-dims mono" id="prevDims"></div></div></div>
+<div class="script-area">
+<div class="script-head"><div style="display:flex;align-items:center;gap:10px"><span class="script-label" id="scLabel">Panel 1 — Script</span><span class="wc" id="wCount">0 words</span></div><div style="display:flex;align-items:center;gap:12px"><span class="dur-info mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="durDisp">3.0s</span></span><button id="btnSpeak" class="btn btn-g" style="padding:6px 12px;font-size:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19"/><path d="M19.07 4.93a10 10 0 010 14.14"/><path d="M15.54 8.46a5 5 0 010 7.07"/></svg> Speak</button></div></div>
+<textarea id="scTa" class="script-ta" rows="3" placeholder="Write the narration script for this panel..."></textarea>
+</div>
+</div>
+<!-- Comic Strip View -->
+<div class="strip-view" id="stripView" style="display:none">
+<div class="strip-scroll" id="stripScroll"></div>
+</div>
+<!-- Export Controls -->
+<div class="export-bar" id="exportBar" style="display:none">
+<div class="export-left">
+<div class="export-dur mono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <span id="totalDurExport">0s</span></div>
+<div class="export-res">
+<select id="videoRes">
+<option value="1080">1080p</option>
+<option value="720">720p</option>
+<option value="480">480p</option>
+</select>
+</div>
+</div>
+<div class="export-right">
+<button id="btnStrip" class="btn btn-g btn-sm" title="Toggle strip view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+<button id="btnExportVideo" class="btn btn-p btn-sm" title="Export video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg> Export</button>
+</div>
+</div>
+</div>
+<!-- Split Tab -->
+<div class="tab-content" id="tabSplit" style="display:none">
+<div class="split-page">
+<div class="split-page-header"><h2>Split Image Tool</h2><p>Upload an image and split it into two panels</p></div>
+<button class="btn btn-p" onclick="document.getElementById('splitUploadInput').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Upload Image</button>
+<input type="file" id="splitUploadInput" accept="image/*" style="display:none">
+</div>
+</div>
+<!-- Export Tab Content -->
+<div class="tab-content" id="tabExport" style="display:none">
+<div class="export-page">
+<div class="export-header">
+<h2>Export Video</h2>
+<p>Configure and export your manga narration video</p>
+</div>
+<div class="export-options" id="exportOptions">
+<div class="export-option">
+<label>Resolution</label>
+<select id="exportRes">
+<option value="1080">Full HD (1080p)</option>
+<option value="720">HD (720p)</option>
+<option value="480">SD (480p)</option>
+</select>
+</div>
+<div class="export-option">
+<label>Format</label>
+<select id="exportFormat">
+<option value="webm">WebM</option>
+<option value="mp4">MP4</option>
+</select>
+</div>
+<div class="export-option">
+<label>Speed</label>
+<select id="exportSpeed">
+<option value="1">1x</option>
+<option value="1.25">1.25x</option>
+<option value="1.5">1.5x</option>
+<option value="2">2x</option>
+</select>
+</div>
+</div>
+<button class="btn btn-p export-btn" id="btnExportMain" onclick="exportVideo()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+Export Video
+</button>
+<div class="export-progress" id="exportProgress" style="display:none">
+<div class="export-progress-bar"><div class="export-progress-fill" id="exportFill"></div></div>
+<p class="export-progress-text" id="exportText">Preparing...</p>
+</div>
+</div>
+</div>
+<!-- Me Tab Content -->
+<div class="tab-content" id="tabMe" style="display:none">
+<div class="me-page">
+<div class="me-header">
+<div class="me-avatar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="48" height="48"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+</div>
+<h2 class="me-name">Rifat</h2>
+<p class="me-role">Loop Engineer & AI Integration Architect</p>
+<p class="me-location">Chattogram, Bangladesh</p>
+</div>
+<div class="me-links">
+<a href="https://rifat.dev" target="_blank" rel="noopener" class="me-link">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+Portfolio
+</a>
+<a href="https://rifat-dev.blogspot.com" target="_blank" rel="noopener" class="me-link">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+Blog
+</a>
+<a href="mailto:rifad01234@gmail.com" class="me-link">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+Email
+</a>
+</div>
+<div class="me-actions">
+<button class="btn btn-g me-btn" onclick="showShareModal()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+Share MangaFlow
+</button>
+<button class="btn btn-g me-btn" id="btnUpgradeMe" onclick="showPaymentModal()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>
+Upgrade to Pro
+</button>
+</div>
+<div class="me-version">MangaFlow v1.0 — Made with love</div>
+</div>
+</div>
+</section>
+</main>
+
+<nav class="bottom-nav" id="bottomNav">
+<button class="nav-item active" data-tab="work" onclick="switchTab('work')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+<span>Work</span>
+</button>
+<button class="nav-item" data-tab="split" onclick="switchTab('split')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="8 6 12 2 16 6"/><polyline points="8 18 12 22 16 18"/></svg>
+<span>Split</span>
+</button>
+<button class="nav-item" data-tab="export" onclick="switchTab('export')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+<span>Export</span>
+</button>
+<button class="nav-item" data-tab="me" onclick="switchTab('me')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+<span>Me</span>
+</button>
+</nav>
+
+<!-- ===================== EMAIL CAPTURE MODAL ===================== -->
+<div class="bottom-sheet-ov" id="emailModal" style="display:none">
+  <div class="bottom-sheet-ct email-sheet">
+    <button id="emailClose" class="btn-i" title="Close" style="position:absolute;top:14px;right:14px;z-index:2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="email-modal-inner">
+      <div class="email-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      </div>
+      <h3 class="email-title">You're on a roll!</h3>
+      <p class="email-sub">Get early access to Pro features — darker themes, more voices, and priority updates.</p>
+      <form id="emailForm" class="email-form">
+        <input type="email" id="emailInput" placeholder="your@email.com" required class="email-input">
+        <button type="submit" class="btn btn-p email-submit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+          Join Early Access
+        </button>
+      </form>
+      <p class="email-privacy">No spam. Unsubscribe anytime. We respect your privacy.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SHARE MODAL ===================== -->
+<div class="bottom-sheet-ov" id="shareModal" style="display:none">
+  <div class="bottom-sheet-ct share-sheet">
+    <div class="modal-head">
+      <div class="modal-icon" style="background:linear-gradient(135deg,#7B61FF,#24F5A2)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </div>
+      <div style="min-width:0;flex:1">
+        <div class="modal-title">Share MangaFlow</div>
+        <div class="modal-sub">Help fellow creators discover MangaFlow</div>
+      </div>
+      <button id="shareClose" class="btn-i" title="Close" style="margin-left:auto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="share-buttons">
+      <button class="share-btn share-twitter" onclick="window.open('https://twitter.com/intent/tweet?text=MangaFlow%20%E2%80%94%20Turn%20manga%20pages%20into%20narrated%20videos.%20100%25%20offline!&url=https://mangaflow.app','_blank')">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        Tweet
+      </button>
+      <button class="share-btn share-reddit" onclick="window.open('https://reddit.com/submit?url=https://mangaflow.app&title=MangaFlow%20%E2%80%94%20Manga%20Panel%20Video%20Maker','_blank')">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><circle cx="12" cy="12" r="10"/><path fill="#fff" d="M18.5 8.5c.3-.9.5-1.8.5-2.8 0-2.8-2.2-5-5-5s-5 2.2-5 5c0 1 .2 1.9.5 2.8-.3.2-.5.5-.5.8 0 .6.4 1 1 1h.5c0 2.2 2.7 4 6 4s6-1.8 6-4h.5c.6 0 1-.4 1-1 0-.3-.2-.6-.5-.8z"/></svg>
+        Reddit
+      </button>
+      <button class="share-btn share-copy" id="shareCopyBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy Link
+      </button>
+    </div>
+    <div class="share-referral">
+      <div class="share-referral-label">Your Referral Link</div>
+      <div class="share-referral-row">
+        <input type="text" id="shareRefLink" class="share-referral-input mono" value="https://mangaflow.app?ref=user123" readonly>
+        <button id="shareRefCopy" class="btn btn-p" style="padding:6px 14px;font-size:11px">Copy</button>
+      </div>
+      <p class="share-referral-info">Refer 3 friends → unlock Dark Theme Pro</p>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+    <div class="bottom-sheet-ov" id="paymentModal" style="display:none">
+      <div class="bottom-sheet-ct pay-sheet">
+        <div class="modal-head">
+          <div class="modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          <div>
+            <div class="modal-title">Upgrade to MangaFlow Pro</div>
+            <div class="modal-sub" id="paySub">Choose your plan to unlock everything</div>
+          </div>
+          <button class="modal-close" id="payClose" aria-label="Close payment">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Step Dots -->
+        <div class="step-dots" id="stepDots">
+          <span class="step-dot active" data-step="1"></span>
+          <span class="step-dot" data-step="2"></span>
+          <span class="step-dot" data-step="3"></span>
+        </div>
+
+        <!-- Step 1: Select Plan -->
+        <div class="pay-step" id="payStep1">
+          <div class="pay-body">
+            <div class="pay-plan featured" data-plan="free" onclick="selectPlan('free')">
+              <div class="plan-check" id="checkFree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="plan-name">MangaFlow</div>
+              <div class="plan-price free-price">FREE<span class="plan-period"></span></div>
+              <div class="plan-usd">Limited time — All Pro features included</div>
+              <ul class="plan-features">
+                <li>Unlimited Edge TTS</li>
+                <li>All 322+ voices</li>
+                <li>4K export</li>
+                <li>No credit card required</li>
+              </ul>
+            </div>
+            <div class="pay-plan-row">
+              <div class="pay-plan small" data-plan="monthly" onclick="selectPlan('monthly')">
+                <div class="plan-check" id="checkMonthly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="plan-badge">MONTHLY</div>
+                <div class="plan-name">Pro Monthly</div>
+                <div class="plan-price struck"><span class="old-price">৳199/mo</span> <span class="new-price">FREE</span></div>
+                <div class="plan-usd">Regular price ~$1.70/mo</div>
+              </div>
+              <div class="pay-plan small" data-plan="yearly" onclick="selectPlan('yearly')">
+                <div class="plan-check" id="checkYearly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="plan-badge best">BEST VALUE</div>
+                <div class="plan-name">Pro Yearly</div>
+                <div class="plan-price struck"><span class="old-price">৳1499/yr</span> <span class="new-price">FREE</span></div>
+                <div class="plan-usd">Regular price ~$12.70/yr</div>
+              </div>
+            </div>
+          </div>
+          <div class="pay-actions">
+            <button class="btn btn-p pay-next" id="payNext1" onclick="nextPayStep()" disabled>Continue
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Select Payment Method -->
+        <div class="pay-step" id="payStep2" style="display:none">
+          <div class="pay-plan-summary" id="payPlanSummary"></div>
+          <div class="pay-methods">
+            <div class="pay-method-title">Pay with</div>
+            <div class="pay-method-grid">
+              <button class="pay-btn bKash" data-method="bkash" onclick="selectMethod('bkash')"><span class="pay-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> bKash</button>
+              <button class="pay-btn nagad" data-method="nagad" onclick="selectMethod('nagad')"><span class="pay-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> Nagad</button>
+              <button class="pay-btn rocket" data-method="rocket" onclick="selectMethod('rocket')"><span class="pay-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> Rocket</button>
+              <button class="pay-btn upi" data-method="upi" onclick="selectMethod('upi')"><span class="pay-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span> UPI / GPay</button>
+              <button class="pay-btn card" data-method="card" onclick="selectMethod('card')"><span class="pay-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></span> Card</button>
+              <button class="pay-btn paypal" data-method="paypal" onclick="selectMethod('paypal')"><span class="pay-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M8 14l1.5-7h4a3 3 0 0 1 0 6H10"/></svg></span> PayPal</button>
+            </div>
+            <p class="pay-note">Powered by SSLCOMMERZ / Razorpay — Secure payment</p>
+          </div>
+          <div class="pay-actions">
+            <button class="btn btn-g pay-back" onclick="prevPayStep()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back
+            </button>
+            <button class="btn btn-p pay-next" id="payNext2" onclick="nextPayStep()" disabled>Continue
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Confirm -->
+        <div class="pay-step" id="payStep3" style="display:none">
+          <div class="pay-confirm-card">
+            <div class="pay-confirm-row">
+              <span class="pay-confirm-label">Plan</span>
+              <span class="pay-confirm-value" id="confirmPlan"></span>
+            </div>
+            <div class="pay-confirm-row">
+              <span class="pay-confirm-label">Payment</span>
+              <span class="pay-confirm-value" id="confirmMethod"></span>
+            </div>
+            <div class="pay-confirm-divider"></div>
+            <div class="pay-confirm-row total">
+              <span class="pay-confirm-label">Total</span>
+              <span class="pay-confirm-value" id="confirmPrice"></span>
+            </div>
+          </div>
+          <div class="pay-actions">
+            <button class="btn btn-g pay-back" onclick="prevPayStep()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Change
+            </button>
+            <button id="payConfirm" class="btn btn-p pay-confirm-btn" onclick="confirmPayment()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Confirm & Pay
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 4: Redirecting -->
+        <div class="pay-step" id="payStep4" style="display:none">
+          <div class="pay-redirect">
+            <div class="pay-spinner"></div>
+            <div class="pay-redirect-text" id="redirectText">Redirecting to <span id="redirectProvider"></span>...</div>
+            <div class="pay-redirect-sub" id="redirectSub">You will be redirected to complete your payment</div>
+            <button class="btn btn-g" onclick="closePayment()">Cancel</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+<!-- Split Image Tool Modal -->
+<div class="bottom-sheet-ov" id="splitModal">
+  <div class="bottom-sheet-ct split-sheet">
+    <div class="modal-head">
+      <div class="modal-icon split-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="2" x2="12" y2="22"/>
+          <polyline points="8 6 12 2 16 6"/>
+          <polyline points="8 18 12 22 16 18"/>
+        </svg>
+      </div>
+      <div style="min-width:0;flex:1">
+        <div class="modal-title">Split Image Tool</div>
+        <div class="modal-sub">Upload an image and split it into two Full HD panels</div>
+      </div>
+      <button id="splitClose" class="btn-i" title="Close" style="margin-left:auto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="split-upload" id="splitUpload">
+      <div class="split-upload-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="48" height="48">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <p>Drop a manga page here</p>
+        <span class="sub">or click to browse</span>
+        <input type="file" id="splitFileIn" accept="image/*" style="display:none">
+      </div>
+    </div>
+    <div class="split-preview-wrap" id="splitPreviewWrap" style="display:none">
+      <div class="split-preview" id="splitPreview">
+        <img id="splitImg" src="" alt="">
+        <div class="split-line" id="splitLine">
+          <div class="split-handle" id="splitHandle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </div>
+        <div class="split-label split-label-left" id="splitLabelLeft">LEFT</div>
+        <div class="split-label split-label-right" id="splitLabelRight">RIGHT</div>
+      </div>
+      <div class="split-controls">
+        <div class="split-row">
+          <span class="split-pos-label">Direction:</span>
+          <div class="split-dir-toggle" id="splitDirToggle">
+            <button class="split-dir-btn active" data-dir="horizontal" id="splitDirH">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="12" y1="2" x2="12" y2="22"/></svg>
+              Horizontal
+            </button>
+            <button class="split-dir-btn" data-dir="vertical" id="splitDirV">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              Vertical
+            </button>
+          </div>
+        </div>
+        <div class="split-row">
+          <span class="split-pos-label">Ratio:</span>
+          <select id="splitRatio" class="split-ratio-select">
+            <option value="free">Free</option>
+            <option value="1:1">1:1</option>
+            <option value="2:3">2:3</option>
+            <option value="3:4">3:4</option>
+            <option value="9:16">9:16</option>
+            <option value="16:9">16:9</option>
+          </select>
+        </div>
+        <div class="split-row">
+          <span class="split-pos-label">Split Position:</span>
+          <span class="split-pos-val mono" id="splitPosVal">50%</span>
+        </div>
+        <input type="range" id="splitSlider" min="10" max="90" value="50" class="split-slider">
+        <button id="splitCenterBtn" class="btn btn-g" style="padding:6px 14px;font-size:11px">Center</button>
+      </div>
+    </div>
+    <div class="split-result" id="splitResult" style="display:none">
+      <div class="split-result-label">Split Result</div>
+      <div class="split-cards">
+        <div class="split-card">
+          <div class="split-card-label" id="splitCardLabelL">Left Half</div>
+          <canvas id="splitCanvasLeft"></canvas>
+          <span class="split-card-dims mono" id="splitDimsLeft"></span>
+        </div>
+        <div class="split-card">
+          <div class="split-card-label" id="splitCardLabelR">Right Half</div>
+          <canvas id="splitCanvasRight"></canvas>
+          <span class="split-card-dims mono" id="splitDimsRight"></span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-act split-act">
+      <button id="splitCancelBtn" class="btn btn-g" style="flex:1;justify-content:center">Cancel</button>
+      <button id="splitConfirmBtn" class="btn btn-p" style="flex:2;justify-content:center;display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg>
+        Add to Panels
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">MangaFlow</span>
+      <p class="footer-tagline">AI-powered manga panel splitter with voice narration.</p>
+    </div>
+    <div class="footer-links">
+      <a href="https://rifat.dev" target="_blank" rel="noopener">Portfolio</a>
+      <a href="https://rifat-dev.blogspot.com" target="_blank" rel="noopener">Blog</a>
+      <a href="mailto:rifad01234@gmail.com">Contact</a>
+    </div>
+    <div class="footer-copy">
+      Built by <strong><a href="https://rifat-dev.blogspot.com" target="_blank" rel="noopener">Rifat</a></strong> &mdash; Loop Engineer & AI Integration Architect, Chattogram, Bangladesh
+      <a href='https://wa.me/8801XXXXXXXXX' target='_blank' rel='noopener' class='footer-wa'>WhatsApp</a>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>

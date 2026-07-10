@@ -1,0 +1,24 @@
+﻿{
+  "name": "MangaFlow",
+  "short_name": "MangaFlow",
+  "description": "Split manga pages into narrated videos",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a14",
+  "theme_color": "#7B61FF",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%237B61FF'/%3E%3Crect x='48' y='48' width='416' height='416' rx='64' fill='%230a0a14'/%3E%3Cpath d='M128 128v256M384 128v256M128 256h256M128 160h96M128 352h96' stroke='%23fff' stroke-width='32' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%237B61FF'/%3E%3Crect x='18' y='18' width='156' height='156' rx='24' fill='%230a0a14'/%3E%3Cpath d='M48 48v96M144 48v96M48 96h96M48 60h36M48 132h36' stroke='%23fff' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
